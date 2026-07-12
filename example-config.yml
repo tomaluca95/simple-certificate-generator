@@ -1,0 +1,204 @@
+certificates:
+
+# ---------------------------------------------------------------------------
+# Root CA — self-signed, with CRL, name constraints, and full subject
+# ---------------------------------------------------------------------------
+-   kind: CA
+    options:
+        private_key_filename: tmp/pki/root-ca/priv.pem
+        certificate_filename: tmp/pki/root-ca/ca.pem
+        crl_filename: tmp/pki/root-ca/crl.pem
+        serial_number: 1
+        subject:
+            common_name: Example Root CA
+            country:
+                - IT
+            organization:
+                - ACME Corp
+            organizational_unit:
+                - PKI
+            locality:
+                - Milan
+            province:
+                - MI
+        validity:
+            years: 10
+            months: 0
+            days: 0
+        key_config:
+            type: rsa
+            config:
+                size: 4096
+        crl_ttl: 876000h
+        permitted_dns_domains_critical: true
+        permitted_dns_domains:
+            - example.com
+            - example.org
+        excluded_dns_domains: []
+        permitted_ip_ranges:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+        excluded_ip_ranges: []
+        permitted_email_addresses: []
+        excluded_email_addresses: []
+        permitted_uri_domains: []
+        excluded_uri_domains: []
+        revoked_serials:
+            - 99
+            - 100
+
+# ---------------------------------------------------------------------------
+# Intermediate CA — signed by root CA
+# ---------------------------------------------------------------------------
+-   kind: CA
+    issuer:
+        private_key_filename: tmp/pki/root-ca/priv.pem
+        certificate_filename: tmp/pki/root-ca/ca.pem
+    options:
+        private_key_filename: tmp/pki/intermediate-ca/priv.pem
+        certificate_filename: tmp/pki/intermediate-ca/ca.pem
+        crl_filename: tmp/pki/intermediate-ca/crl.pem
+        serial_number: 2
+        subject:
+            common_name: Example Intermediate CA
+            organization:
+                - ACME Corp
+            organizational_unit:
+                - PKI
+        validity:
+            years: 5
+            months: 0
+            days: 0
+        key_config:
+            type: rsa
+            config:
+                size: 2048
+        crl_ttl: 43200h
+
+# ---------------------------------------------------------------------------
+# LEAF — RSA, signed by root CA, with DNS and IP SANs
+# ---------------------------------------------------------------------------
+-   kind: LEAF
+    issuer:
+        private_key_filename: tmp/pki/root-ca/priv.pem
+        certificate_filename: tmp/pki/root-ca/ca.pem
+    options:
+        private_key_filename: tmp/pki/api.example.com/priv.pem
+        certificate_filename: tmp/pki/api.example.com/cert.pem
+        serial_number: 3
+        subject:
+            common_name: api.example.com
+            organization:
+                - ACME Corp
+        validity:
+            years: 1
+            months: 0
+            days: 0
+        key_config:
+            type: rsa
+            config:
+                size: 2048
+        dns_sans:
+            - api.example.com
+            - admin-api.example.com
+        ip_sans:
+            - 10.32.1.10
+            - 10.32.1.11
+
+# ---------------------------------------------------------------------------
+# LEAF — RSA, signed by intermediate CA, with DNS, IP, email, and URI SANs
+# ---------------------------------------------------------------------------
+-   kind: LEAF
+    issuer:
+        private_key_filename: tmp/pki/intermediate-ca/priv.pem
+        certificate_filename: tmp/pki/intermediate-ca/ca.pem
+    options:
+        private_key_filename: tmp/pki/service.example.org/priv.pem
+        certificate_filename: tmp/pki/service.example.org/cert.pem
+        serial_number: 4
+        subject:
+            common_name: service.example.org
+            organization:
+                - ACME Corp
+        validity:
+            years: 1
+            months: 0
+            days: 0
+        key_config:
+            type: rsa
+            config:
+                size: 2048
+        dns_sans:
+            - service.example.org
+            - app.example.org
+        ip_sans:
+            - 192.168.50.10
+        email_sans:
+            - admin@example.org
+        uri_sans:
+            - spiffe://example.org/service
+
+# ---------------------------------------------------------------------------
+# LEAF — ECDSA P-384, signed by root CA
+# ---------------------------------------------------------------------------
+-   kind: LEAF
+    issuer:
+        private_key_filename: tmp/pki/root-ca/priv.pem
+        certificate_filename: tmp/pki/root-ca/ca.pem
+    options:
+        private_key_filename: tmp/pki/ecdsa.example.com/priv.pem
+        certificate_filename: tmp/pki/ecdsa.example.com/cert.pem
+        serial_number: 6
+        subject:
+            common_name: ecdsa.example.com
+        validity:
+            years: 1
+            months: 0
+            days: 0
+        key_config:
+            type: ecdsa
+            config:
+                curve: P-384
+
+# ---------------------------------------------------------------------------
+# LEAF — Ed25519, signed by root CA
+# ---------------------------------------------------------------------------
+-   kind: LEAF
+    issuer:
+        private_key_filename: tmp/pki/root-ca/priv.pem
+        certificate_filename: tmp/pki/root-ca/ca.pem
+    options:
+        private_key_filename: tmp/pki/ed25519.example.com/priv.pem
+        certificate_filename: tmp/pki/ed25519.example.com/cert.pem
+        serial_number: 7
+        subject:
+            common_name: ed25519.example.com
+        validity:
+            years: 1
+            months: 0
+            days: 0
+        key_config:
+            type: ed25519
+            config: {}
+
+# ---------------------------------------------------------------------------
+# LEAF — self-signed, standalone
+# ---------------------------------------------------------------------------
+-   kind: LEAF
+    options:
+        private_key_filename: tmp/pki/tool.example.com/priv.pem
+        certificate_filename: tmp/pki/tool.example.com/cert.pem
+        serial_number: 5
+        subject:
+            common_name: tool.example.com
+        validity:
+            years: 2
+            months: 0
+            days: 0
+        key_config:
+            type: rsa
+            config:
+                size: 4096
+        dns_sans:
+            - tool.example.com
